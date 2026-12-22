@@ -1,0 +1,23 @@
+# Data is never committed: it is large, and anyone can download it from 4TU.
+# .gitkeep files stay so the empty folders exist after a clone.
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.xes
+*.xes.gz
+*.parquet
+*.duckdb
+*.duckdb.wal
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets and local settings
+.env
+.vscode/
+.claude/settings.local.json
