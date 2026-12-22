@@ -170,3 +170,48 @@ the log alone cannot prove how the system was set up.
 ### D035: Waiting times are shown with the share of cleared items
 Durations exist only for cleared items. In 2-way match that is a small minority,
 so the median must not be read without the share.
+
+## Phase 6: Early-payment discounts
+
+Written before the results were calculated. Results are in `docs/savings.md`.
+
+### D036: The assumptions (none of these are in the data)
+| Input | Low | Base | High |
+|---|---:|---:|---:|
+| Discount rate | 1% | 2% | 3% |
+| Share of value where the vendor accepts | 10% | 25% | 40% |
+| Days to pay after the vendor's invoice date | 10 | 15 | 20 |
+| Yearly cost of money | 6% | 6% | 6% |
+
+"2% if paid within 10 days" is a well-known discount term. The other values are
+our own judgement. A finance team should replace them with real figures.
+
+### D037: Which items are included
+Items first cleared in 2018, with a vendor invoice date and an order value above
+zero. Items cleared without an active invoice (rule M2) are left out, because
+that clearing is probably not a payment. Orders from before 2018 are not in the
+log, so payments in early 2018 are too low and nothing is scaled up.
+
+### D038: When an item is ready to pay
+When the invoice is recorded, the goods have arrived (if there is a receipt), and
+the payment block is removed (if there was one). An item can only earn the
+discount if it is ready within the payment window.
+
+### D039: Net saving
+Net saving = discount - cost of paying earlier.
+We assume payment on the last day of the window. Cost = value x yearly cost of
+money x days earlier / 365. Items already cleared within the window cost nothing.
+
+### D040: Several invoices in one item
+The whole order value follows the dates of the first invoice. The log does not
+show the amount of each invoice.
+
+### D041: The clearing date is used as the payment date
+The log has no payment event. "Clear Invoice" is the closest step, but the money
+may have left the company on another day.
+
+### D042: Weak offers are not filtered out
+The estimate accepts every offer, even where paying early costs more than the
+discount. With money at 6% a year, a 1% discount pays for about 61 days
+(1% / 6% x 365). A real team would refuse the bad offers. The scenarios and
+assumptions were not changed after seeing the results.
