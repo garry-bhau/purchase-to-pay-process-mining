@@ -102,8 +102,8 @@ The ten activities with the most batch events.
 | Receive Order Confirmation | 32,065 | 4,696 | 14.6 |
 | SRM: In Transfer to Execution Syst. | 1,765 | 1,647 | 93.3 |
 | SRM: Ordered | 1,628 | 1,628 | 100 |
-| SRM: Created | 1,628 | 1,440 | 88.5 |
 | SRM: Change was Transmitted | 1,440 | 1,440 | 100 |
+| SRM: Created | 1,628 | 1,440 | 88.5 |
 
 ## Status of every case at the end of the log
 

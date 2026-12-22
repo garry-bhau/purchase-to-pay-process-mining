@@ -84,3 +84,39 @@ seconds. We cannot prove that the copies are mistakes.
 
 ### D018: Use vendor_id, not vendor_name
 Some names are shared by several vendor IDs.
+
+## Phase 3: SQL model
+
+Results are in `docs/waiting_time.md`.
+
+### D019: Star schema in one DuckDB file
+Two fact tables (`fact_events`, `fact_cases`) and five dimensions (`dim_vendor`,
+`dim_user`, `dim_activity`, `dim_item`, `dim_date`). The file
+`data/processed/p2p.duckdb` can be rebuilt with `src/build_model.py`.
+
+### D020: dim_item describes kinds of items
+One row per different combination of category, type, company, document type and
+spend details. One row per case would only repeat `fact_cases`.
+
+### D021: Calendar days use Dutch time
+The company operates from the Netherlands. Exact times stay in UTC, which does
+not change durations.
+
+### D022: What counts as rework
+Rework is a correction: changing price, quantity, currency, payment term,
+storage location or rejection indicator, cancelling a receipt or invoice, or
+reactivating a deleted item. Repeated receipts are not rework, because partial
+deliveries are normal. This list is our own judgement.
+
+### D023: Durations use the first receipt, invoice and clearing
+In cases with several receipts or invoices we cannot be sure which ones belong
+together. Step-by-step durations are therefore reported only for simple cases:
+one goods receipt, one invoice, one clearing.
+
+### D024: Duration results use orders from January to June 2018
+Later orders had less time to finish. Including them would favour fast cases.
+Only cleared cases have a duration, so cases that never finished are not in it.
+
+### D025: Waiting is not always delay
+The time from invoice to clearing includes agreed payment terms. The log does
+not contain those terms, so we cannot say how much of the time is avoidable.

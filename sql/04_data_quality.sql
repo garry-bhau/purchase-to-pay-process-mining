@@ -47,7 +47,7 @@ SELECT
     COUNT(DISTINCT CASE WHEN user_name <> 'NONE' THEN user_name END) AS users
 FROM events_clean
 GROUP BY user_type
-ORDER BY events DESC;
+ORDER BY events DESC, 1;
 
 -- Title: Where the user is missing
 -- Note: Only four activities ever have a missing user.
@@ -92,7 +92,7 @@ SELECT
     ROUND(100.0 * AVG(CASE WHEN user_type = 'batch' THEN 1 ELSE 0 END), 1) AS percent
 FROM events_clean
 GROUP BY activity
-ORDER BY batch_events DESC
+ORDER BY batch_events DESC, activity
 LIMIT 10;
 
 -- Title: Status of every case at the end of the log
