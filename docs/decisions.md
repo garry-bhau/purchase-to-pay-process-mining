@@ -275,3 +275,13 @@ Later orders have too many unknown answers.
 `src/dashboard_in_python.py` calculates the four pages in pandas and compares
 every number with the SQL totals. It has no slicers. The Power BI file is still
 to be built, and its DAX measures have not been tested in Power BI yet.
+
+## Phase 9: Delivery
+
+### D055: Numbers in the documents
+Every result in the README and the memo appears in
+a report that is created by the code.
+
+### D056: The Power BI dashboard is not claimed
+The README says that only the preparation is done. This must be updated after the
+dashboard is built and checked against `powerbi/check_totals.md`.
