@@ -255,3 +255,23 @@ We did not tune it further. For daily use the baseline is easier to explain and
 nearly as good. The result says that late clearing here depends mostly on the
 vendor, which fits with different payment terms per vendor. The log cannot
 confirm this.
+
+## Phase 8: Power BI
+
+### D050: Short numbers instead of long IDs in the big tables
+`item_id` replaces `case_id` in `waits` and `rule_results`, to keep the file small.
+
+### D051: Totals come from the exported files
+`powerbi/check_totals.md` is calculated from the same files that Power BI reads.
+
+### D052: Consignment items have no order value
+All consignment items have an order value of zero in the log, so total order
+value describes the other three categories only.
+
+### D053: Late share uses orders until September 2018
+Later orders have too many unknown answers.
+
+### D054: Dashboard in Python as a temporary stand-in
+`src/dashboard_in_python.py` calculates the four pages in pandas and compares
+every number with the SQL totals. It has no slicers. The Power BI file is still
+to be built, and its DAX measures have not been tested in Power BI yet.

@@ -1,0 +1,132 @@
+// All measures for the dashboard. The four sliders must exist first (guide, step 5).
+
+DEFINE
+
+    // ---------- OVERVIEW ----------
+
+    // How many order items are in the current selection
+    MEASURE items[Items] = COUNTROWS(items)
+
+    // Order value at creation, counted once per item
+    MEASURE items[Order Value] = SUM(items[order_value_eur])
+
+    // CALCULATE changes the filter: only cleared items
+    MEASURE items[Cleared Items] = CALCULATE([Items], items[case_status] = "Cleared")
+
+    // DIVIDE gives an empty result instead of an error when dividing by zero
+    MEASURE items[Cleared %] = DIVIDE([Cleared Items], [Items])
+
+    // Only January to June orders, because later ones had less time to finish.
+    // MEDIAN skips items that were never cleared.
+    MEASURE items[Median Days to Clear] =
+        CALCULATE(MEDIAN(items[days_order_to_first_clear]), items[is_first_half_2018] = 1)
+
+    // 90 percent of cleared items are faster than this
+    MEASURE items[P90 Days to Clear] =
+        CALCULATE(
+            PERCENTILE.INC(items[days_order_to_first_clear], 0.9),
+            items[is_first_half_2018] = 1,
+            NOT ISBLANK(items[days_order_to_first_clear])
+        )
+
+    // Share of items with at least one correction
+    MEASURE items[Rework %] = DIVIDE(SUM(items[has_rework]), [Items])
+
+    // Uses the second, inactive date line: the clearing date, not the order date
+    MEASURE items[Items First Cleared] =
+        CALCULATE(
+            [Items],
+            USERELATIONSHIP(dates[date], items[first_clear_date]),
+            NOT ISBLANK(items[first_clear_date])
+        )
+
+    // ---------- BOTTLENECKS ----------
+
+    // Different items that took this path. One item can take a path many times.
+    MEASURE items[Items on Path] = DISTINCTCOUNT(waits[item_id])
+
+    MEASURE items[Median Wait] = MEDIAN(waits[waiting_days])
+
+    MEASURE items[P90 Wait] = PERCENTILE.INC(waits[waiting_days], 0.9)
+
+    MEASURE items[Waiting Days] = SUM(waits[waiting_days])
+
+    // This path's part of all waiting. ALL removes the filter on the path,
+    // but keeps the slicers.
+    MEASURE items[Share of Waiting %] =
+        DIVIDE([Waiting Days], CALCULATE([Waiting Days], ALL(waits[waiting_between])))
+
+    // Stage times use only items with one receipt, one invoice and one clearing
+    MEASURE items[Simple Items] =
+        CALCULATE([Items], items[is_simple_case] = 1, items[is_first_half_2018] = 1)
+
+    MEASURE items[Median Order to Receipt] =
+        CALCULATE(MEDIAN(items[days_order_to_receipt]), items[is_simple_case] = 1, items[is_first_half_2018] = 1)
+
+    MEASURE items[Median Receipt to Invoice] =
+        CALCULATE(MEDIAN(items[days_receipt_to_invoice]), items[is_simple_case] = 1, items[is_first_half_2018] = 1)
+
+    MEASURE items[Median Invoice to Clear] =
+        CALCULATE(MEDIAN(items[days_invoice_to_clear]), items[is_simple_case] = 1, items[is_first_half_2018] = 1)
+
+    // ---------- COMPLIANCE ----------
+
+    // Only correct when shown per rule, because one item is tested by many rules
+    MEASURE items[Items Tested] = COUNTROWS(rule_results)
+
+    MEASURE items[Items Flagged] = SUM(rule_results[flagged])
+
+    MEASURE items[Flagged %] = DIVIDE([Items Flagged], [Items Tested])
+
+    // For each flag, RELATED fetches the order value from the items table
+    MEASURE items[Flagged Order Value] =
+        SUMX(FILTER(rule_results, rule_results[flagged] = 1), RELATED(items[order_value_eur]))
+
+    // DISTINCTCOUNT counts an item once, even if it has several flags
+    MEASURE items[Items with Strong Flag] =
+        CALCULATE(DISTINCTCOUNT(rule_results[item_id]), rule_results[flagged] = 1, rules[strength] = "Strong")
+
+    MEASURE items[Items with Same Person Flag] =
+        CALCULATE(DISTINCTCOUNT(rule_results[item_id]), rule_results[flagged] = 1, rules[strength] = "Same person")
+
+    // ---------- VENDORS AND SAVINGS ----------
+
+    // Items from January to September that were cleared after 60 days
+    MEASURE items[Late %] = DIVIDE(SUM(items[is_late]), COUNT(items[is_late]))
+
+    // Value of items that were ready to pay within the chosen window
+    MEASURE items[Value Ready in Time] =
+        VAR days_allowed = [Payment window Value]
+        RETURN
+            SUMX(
+                FILTER(items, items[in_savings_estimate] = 1 && items[days_to_ready] <= days_allowed),
+                items[order_value_eur]
+            )
+
+    // ESTIMATE: value x acceptance x (discount - cost of paying earlier)
+    MEASURE items[Net Saving] =
+        VAR days_allowed = [Payment window Value]
+        VAR discount = [Discount percent Value] / 100
+        VAR acceptance = [Acceptance percent Value] / 100
+        VAR cost_of_money = [Cost of money percent Value] / 100
+        RETURN
+            SUMX(
+                FILTER(items, items[in_savings_estimate] = 1 && items[days_to_ready] <= days_allowed),
+                items[order_value_eur] * acceptance
+                    * (discount - cost_of_money * MAX(items[days_to_clear] - days_allowed, 0) / 365)
+            )
+
+// Shows the main numbers, so you can compare them with check_totals.md
+EVALUATE
+ROW(
+    "Items", [Items],
+    "Order Value", [Order Value],
+    "Cleared %", [Cleared %],
+    "Median Days to Clear", [Median Days to Clear],
+    "P90 Days to Clear", [P90 Days to Clear],
+    "Rework %", [Rework %],
+    "Items with Strong Flag", [Items with Strong Flag],
+    "Items with Same Person Flag", [Items with Same Person Flag],
+    "Value Ready in Time", [Value Ready in Time],
+    "Net Saving", [Net Saving]
+)

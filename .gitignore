@@ -10,6 +10,9 @@ data/processed/*
 *.duckdb
 *.duckdb.wal
 
+# Exported Power BI tables can be recreated with src/export_powerbi.py
+powerbi/data/
+
 # Python
 .venv/
 __pycache__/
