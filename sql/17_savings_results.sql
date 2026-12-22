@@ -108,3 +108,41 @@ WHERE days_to_ready <= 15
 GROUP BY vendor_id
 ORDER BY SUM(order_value_eur) DESC, vendor_id
 LIMIT 10
+;
+
+-- Title: How many days earlier can we pay before a discount loses money
+-- Note: Simple arithmetic, with no guess about how many vendors accept. Days = discount / yearly cost of money x 365. The cost of money is still an assumption.
+SELECT
+    discount_percent,
+    ROUND(discount_percent / 4 * 365, 0) AS days_if_money_costs_4_percent,
+    ROUND(discount_percent / 6 * 365, 0) AS days_if_money_costs_6_percent,
+    ROUND(discount_percent / 8 * 365, 0) AS days_if_money_costs_8_percent
+FROM (VALUES (0.5), (1.0), (2.0), (3.0)) AS rates(discount_percent)
+ORDER BY discount_percent;
+
+-- Title: How many days earlier would we pay
+-- Note: From the data, except the assumed 15-day window. Average for value ready within 15 days, where large orders count more. Compare it with the table above.
+SELECT
+    ROUND(SUM(order_value_eur * GREATEST(days_to_clear - 15, 0)) / SUM(order_value_eur), 1) AS average_days_earlier
+FROM fact_savings_items
+WHERE days_to_ready <= 15;
+
+-- Title: What the five largest vendors are worth
+-- Note: ESTIMATE. 2% discount, 15-day window and 6% cost of money. The first saving assumes that vendors accept for 25% of the value, the second that all five accept for everything.
+WITH vendors AS (
+    SELECT
+        vendor_id,
+        SUM(order_value_eur) AS value,
+        SUM(order_value_eur * (0.02 - 0.06 * GREATEST(days_to_clear - 15, 0) / 365)) AS net_if_all_accept
+    FROM fact_savings_items
+    WHERE days_to_ready <= 15
+    GROUP BY vendor_id
+    ORDER BY value DESC, vendor_id
+    LIMIT 5
+)
+SELECT
+    COUNT(*)                                     AS vendors,
+    ROUND(SUM(value) / 1e6, 1)                   AS value_million,
+    ROUND(0.25 * SUM(net_if_all_accept) / 1e6, 2) AS net_saving_25_percent_accept_million,
+    ROUND(SUM(net_if_all_accept) / 1e6, 2)       AS net_saving_all_accept_million
+FROM vendors

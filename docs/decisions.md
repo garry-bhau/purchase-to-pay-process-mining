@@ -151,7 +151,9 @@ It does not prove that the item was finished in real life.
 
 Rules are in `docs/compliance_rules.md`, results in `docs/compliance_results.md`.
 
-### D032: Rules were approved before they were run
+### D032: Rules were agreed before they were run
+This cannot be checked in git, because the rules and results are in the same
+commit. In later work, the plan is committed before the results.
 The 11 matching rules and 5 same-person rules were not changed after seeing the
 results. Extra tables were added to explain the flags, not to reduce them.
 
@@ -302,3 +304,26 @@ It covers the code and documents. The dataset keeps its own licence, CC BY 4.0.
 ### D060: Tests run on GitHub
 The tests need no raw data, so GitHub can run them after every push. The full
 analysis still runs only on a computer that has the log.
+
+## Corrections after a review of the finished project
+
+### D061: The long wait is not called a delay
+The first version led with the 47-day wait as the place where time is lost. A
+check per vendor showed that most of it follows each vendor's usual time. The
+README and memo now say this first. The usual time was also calculated on
+January to March orders and tested on April to June orders, and the pattern held.
+
+### D062: How a vendor's usual time is measured
+It is the median number of days from the vendor's invoice date to clearing, for
+simple cases of vendors with at least 20 such cases. "Near" means within 10
+days. Both limits are our own choice. A vendor that is always paid late would
+also look regular, so this does not prove that the waiting was agreed.
+
+### D063: The savings estimate is not a headline
+The base case of EUR 1.01 million depends on an acceptance rate without a source.
+The README and memo now show a table of assumptions and the break-even days.
+The scenarios and their results were not changed.
+
+### D064: Discount talks with five vendors are optional advice
+At 25% acceptance they are worth about EUR 0.21 million together, so the payment
+terms and the review of flagged items come first.

@@ -1,6 +1,8 @@
 # Compliance rules
 
-**Status: approved on 22 December 2026, before the rules were run.**
+**Status: agreed by the project author on 22 December 2026.**
+The rules were agreed before they were run, but the rules and the results were added
+to git in the same commit. The history therefore cannot prove the order.
 Results are in `docs/compliance_results.md`.
 
 A case that breaks a rule is a **flag for review**. It is not proof of fraud or

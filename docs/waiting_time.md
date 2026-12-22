@@ -91,3 +91,21 @@ Items ordered and items first cleared in each month. Early months are low becaus
 | 2018-11 | 21,221 | 17,868 |
 | 2018-12 | 14,180 | 8,543 |
 | 2019-01 | 382 | 16,694 |
+
+## Do vendors have a usual payment time
+
+Simple cases ordered from January to June 2018, from vendors with at least 20 such cases in the category. Days are counted from the vendor's invoice date to clearing. A vendor's usual time is its median. A regular pattern fits agreed payment terms, but it could also be habit or fixed payment days. The log cannot tell which.
+
+| item_category | cases | vendors | percent_near_own_vendor | percent_near_category | cases_over_10_days_later | percent_over_10_days_later | percent_of_days_above_usual |
+|---|---|---|---|---|---|---|---|
+| 3-way match, invoice after GR | 3,893 | 32 | 65.9 | 37.9 | 822 | 21.1 | 9 |
+| 3-way match, invoice before GR | 98,487 | 411 | 68.6 | 26.2 | 15,955 | 16.2 | 7.9 |
+
+## Does the usual time hold for later orders
+
+A stricter check. The usual time comes from orders of January to March 2018 and is tested on orders of April to June 2018. Same kind of cases, from vendors with at least 20 of them in the first period.
+
+| item_category | later_cases | vendors | percent_near_own_vendor | percent_near_category |
+|---|---|---|---|---|
+| 3-way match, invoice after GR | 1,819 | 24 | 57.2 | 36.1 |
+| 3-way match, invoice before GR | 47,469 | 273 | 65.5 | 26 |

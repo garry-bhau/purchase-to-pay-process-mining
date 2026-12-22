@@ -90,3 +90,30 @@ From the data. Vendors with the most value ready within 15 days. Whether they wo
 | vendorID_0147 | 446 | 6.6 | 2.1 |
 | vendorID_0479 | 56 | 6 | 1.9 |
 | vendorID_0040 | 16 | 4.6 | 1.5 |
+
+## How many days earlier can we pay before a discount loses money
+
+Simple arithmetic, with no guess about how many vendors accept. Days = discount / yearly cost of money x 365. The cost of money is still an assumption.
+
+| discount_percent | days_if_money_costs_4_percent | days_if_money_costs_6_percent | days_if_money_costs_8_percent |
+|---|---|---|---|
+| 0.5 | 46 | 30 | 23 |
+| 1 | 91 | 61 | 46 |
+| 2 | 183 | 122 | 91 |
+| 3 | 274 | 183 | 137 |
+
+## How many days earlier would we pay
+
+From the data, except the assumed 15-day window. Average for value ready within 15 days, where large orders count more. Compare it with the table above.
+
+| average_days_earlier |
+|---|
+| 44.2 |
+
+## What the five largest vendors are worth
+
+ESTIMATE. 2% discount, 15-day window and 6% cost of money. The first saving assumes that vendors accept for 25% of the value, the second that all five accept for everything.
+
+| vendors | value_million | net_saving_25_percent_accept_million | net_saving_all_accept_million |
+|---|---|---|---|
+| 5 | 67.9 | 0.21 | 0.86 |

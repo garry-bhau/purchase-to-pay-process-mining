@@ -11,10 +11,13 @@ share of items and the median wait. Red arrows hold at least 10% of all waiting 
 
 ## Key findings
 
-**1. Where is time lost?** The longest stage comes after the invoice is recorded.
-Half of the cleared items took more than about 79 days from order to cleared invoice. In
-the largest category, the median wait between recording and clearing the invoice was
-47.0 days, against 9.8 days between ordering and receiving the goods.
+**1. Where is time lost?** The longest wait comes after the invoice is recorded, but most of it
+follows a regular pattern per vendor, so without the payment terms we cannot call it a delay. In simple items
+of the largest category, the median wait from recording to clearing was 47.0 days. Counted from the
+vendor's invoice date, 68.6% of items (vendors with at least 20 of them) were cleared within 10 days of *their own vendor's* usual
+time, against 26.2% when one usual time is used for everyone. The pattern also held for later
+orders (65.5% against 26.0%). This fits agreed payment terms, but the log cannot prove it. The
+part to look into is smaller: 16.2% of items took over 10 days longer than usual for their vendor.
 ([waiting times](docs/waiting_time.md), [bottlenecks](docs/process_mining.md))
 
 **2. Where are rules broken?** Matching mostly works. 2,537 items have a strong flag,
@@ -24,22 +27,36 @@ goods receipt. The same person created the order and recorded the goods receipt 
 5,149 items. All flags are **for review**, not proof of a mistake or fraud.
 ([rules](docs/compliance_rules.md), [results](docs/compliance_results.md))
 
-**3. What could early-payment discounts be worth?** An **estimated** €1.01 million net
-in the base case, with a range from €0.05 million to €3.45 million. The base case
-**assumes** a 2% discount, that vendors accept for 25% of the value, payment within 15 days
-and a 6% yearly cost of money. None of these are in the data.
-([savings](docs/savings.md))
+**3. What could early-payment discounts be worth?** The data cannot give one reliable figure,
+because nobody knows how many vendors would accept. What can be said: paying within 15 days
+would mean paying about 44 days earlier on average. If money costs 6% a year (assumed), a 1%
+discount pays for up to 61 days and a 2% discount for up to 122 days. The table shows the
+**estimated** net saving in € million for different assumptions.
 
-**4. Can late invoices be predicted when the order is created?** Yes, but a complex
-model is hardly needed. LightGBM reached a PR-AUC of 0.948 on later orders, and a
-simple baseline using only the vendor's past late rate reached 0.943. Random guessing
-gives 0.586. "Late" means cleared more than 60 days after the vendor's invoice date,
-which is our own definition. ([model](docs/late_model.md))
+| Discount *(assumed)* | 10% of value accepted | 25% accepted | 40% accepted |
+|---|---:|---:|---:|
+| 1% | 0.09 | 0.22 | 0.35 |
+| 2% | 0.40 | 1.01 | 1.62 |
+| 3% | 0.72 | 1.81 | 2.89 |
+
+No acceptance rate has a source. If the payment window changes too, the scenarios run from
+€0.05 to €3.45 million. ([savings](docs/savings.md))
+
+**4. Can late invoices be predicted when the order is created?** Mostly by knowing the vendor. A
+simple rule that uses only the vendor's past late rate reached a PR-AUC of 0.943 on later orders.
+LightGBM added almost nothing (0.948), and random guessing gives 0.586. "Late" means cleared more
+than 60 days after the vendor's invoice date. This is our own definition, so the model may partly
+be learning each vendor's payment terms. ([model](docs/late_model.md))
 
 ## Limitations
 
-- **No payment terms or due dates in the log.** Part of the waiting may be agreed. We
+- **No payment terms or due dates in the log.** Much of the waiting may be agreed. We
   cannot say how much is avoidable, or whether an invoice was contractually late.
+- **Basic process mining.** The maps count which step follows which. There is no discovered process
+  model and no formal conformance check, such as token replay or alignments. Compliance is
+  tested with our own SQL rules instead.
+- **A well-known dataset.** Many teams have analysed this log, and the regular payment times per
+  vendor were reported before (see Credits). We do not claim new discoveries.
 - **Amounts could not be matched.** The value field mostly repeats the order value, so we
   checked the order of steps, not whether the invoice and receipt amounts agree.
 - **Missing users.** 25% of events have no user, including every service entry sheet, so
@@ -58,6 +75,7 @@ All choices and assumptions are listed in [docs/decisions.md](docs/decisions.md)
 | ![Overview page](docs/dashboard/1_overview.png) | ![Bottlenecks page](docs/dashboard/2_bottlenecks.png) |
 | ![Compliance page](docs/dashboard/3_compliance.png) | ![Savings page](docs/dashboard/4_vendors_and_savings.png) |
 
+The savings page shows the 2% and 25% case only, so read it together with the table above.
 These pages are drawn in Python. The tables, DAX measures and build guide for a Power BI
 version are in [powerbi/](powerbi/), but that version has not been built yet.
 
@@ -115,6 +133,6 @@ has its own licence, shown below.
 - **Earlier work:** Porter, A., Masse, D., Visatemongkolchai, N., Seneviratne, J., Deokule, T.
   and Hartman, N. (CKM Analytix, 2019).
   [*Balancing Efficiency and Risk in Procure to Pay: Safely Realizing Cost Savings Using Process Mining Techniques*](https://icpmconference.org/2019/wp-content/uploads/sites/6/2019/07/BPI-Challenge-Submission-8.pdf).
-  Their report studied several of the same topics first, including payment timing,
-  discounts and users who perform several checking steps. The code and numbers here were
+  Their report studied several of the same topics first, including regular payment
+  intervals per vendor, discounts and users who perform several checking steps. The code and numbers here were
   produced separately.

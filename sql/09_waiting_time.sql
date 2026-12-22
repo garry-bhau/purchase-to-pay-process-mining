@@ -95,3 +95,101 @@ SELECT
      WHERE d.year_month = months.year_month) AS items_first_cleared
 FROM (SELECT DISTINCT year_month FROM dim_date WHERE year >= 2018) AS months
 ORDER BY year_month
+;
+
+-- Title: Do vendors have a usual payment time
+-- Note: Simple cases ordered from January to June 2018, from vendors with at least 20 such cases in the category. Days are counted from the vendor's invoice date to clearing. A vendor's usual time is its median. A regular pattern fits agreed payment terms, but it could also be habit or fixed payment days. The log cannot tell which.
+WITH cases AS (
+    SELECT
+        item_category,
+        vendor_id,
+        date_diff('day', first_vendor_date, first_clear_date) AS days
+    FROM fact_cases
+    JOIN dim_item ON fact_cases.item_key = dim_item.item_key
+    JOIN (
+        -- The first invoice date that the vendor wrote on an invoice
+        SELECT case_id, MIN(event_date) AS first_vendor_date
+        FROM fact_events
+        WHERE activity = 'Vendor creates invoice'
+        GROUP BY case_id
+    ) AS vendor_dates ON fact_cases.case_id = vendor_dates.case_id
+    WHERE is_simple_case AND created_date < DATE '2018-07-01'
+),
+with_usual AS (
+    -- Window functions put the vendor's median and its number of cases on every row
+    SELECT
+        *,
+        MEDIAN(days) OVER (PARTITION BY item_category, vendor_id) AS vendor_usual,
+        COUNT(*)     OVER (PARTITION BY item_category, vendor_id) AS vendor_cases
+    FROM cases
+),
+big_vendors AS (
+    -- Also add one usual time for the whole category, to compare with
+    SELECT *, MEDIAN(days) OVER (PARTITION BY item_category) AS category_usual
+    FROM with_usual
+    WHERE vendor_cases >= 20
+)
+SELECT
+    item_category,
+    COUNT(*)                  AS cases,
+    COUNT(DISTINCT vendor_id) AS vendors,
+
+    -- Share of cases within 10 days of the usual time
+    ROUND(100.0 * AVG(CASE WHEN ABS(days - vendor_usual)   <= 10 THEN 1 ELSE 0 END), 1) AS percent_near_own_vendor,
+    ROUND(100.0 * AVG(CASE WHEN ABS(days - category_usual) <= 10 THEN 1 ELSE 0 END), 1) AS percent_near_category,
+
+    -- Cases that took clearly longer than usual for that vendor
+    SUM(CASE WHEN days > vendor_usual + 10 THEN 1 ELSE 0 END)                           AS cases_over_10_days_later,
+    ROUND(100.0 * AVG(CASE WHEN days > vendor_usual + 10 THEN 1 ELSE 0 END), 1)         AS percent_over_10_days_later,
+
+    -- Share of all days that lies above the vendor's usual time
+    ROUND(100.0 * SUM(GREATEST(days - vendor_usual, 0)) / SUM(days), 1)                 AS percent_of_days_above_usual
+FROM big_vendors
+GROUP BY item_category
+ORDER BY item_category;
+
+-- Title: Does the usual time hold for later orders
+-- Note: A stricter check. The usual time comes from orders of January to March 2018 and is tested on orders of April to June 2018. Same kind of cases, from vendors with at least 20 of them in the first period.
+WITH cases AS (
+    SELECT
+        item_category,
+        vendor_id,
+        created_date,
+        date_diff('day', first_vendor_date, first_clear_date) AS days
+    FROM fact_cases
+    JOIN dim_item ON fact_cases.item_key = dim_item.item_key
+    JOIN (
+        SELECT case_id, MIN(event_date) AS first_vendor_date
+        FROM fact_events
+        WHERE activity = 'Vendor creates invoice'
+        GROUP BY case_id
+    ) AS vendor_dates ON fact_cases.case_id = vendor_dates.case_id
+    WHERE is_simple_case AND created_date < DATE '2018-07-01'
+),
+vendor_usual AS (
+    -- Usual time per vendor, from the first three months only
+    SELECT item_category, vendor_id, MEDIAN(days) AS usual_days
+    FROM cases
+    WHERE created_date < DATE '2018-04-01'
+    GROUP BY item_category, vendor_id
+    HAVING COUNT(*) >= 20
+),
+category_usual AS (
+    -- One usual time per category, from the same months
+    SELECT item_category, MEDIAN(days) AS usual_days
+    FROM cases
+    WHERE created_date < DATE '2018-04-01'
+    GROUP BY item_category
+)
+SELECT
+    cases.item_category,
+    COUNT(*)                        AS later_cases,
+    COUNT(DISTINCT cases.vendor_id) AS vendors,
+    ROUND(100.0 * AVG(CASE WHEN ABS(days - vendor_usual.usual_days)   <= 10 THEN 1 ELSE 0 END), 1) AS percent_near_own_vendor,
+    ROUND(100.0 * AVG(CASE WHEN ABS(days - category_usual.usual_days) <= 10 THEN 1 ELSE 0 END), 1) AS percent_near_category
+FROM cases
+JOIN vendor_usual   ON cases.item_category = vendor_usual.item_category AND cases.vendor_id = vendor_usual.vendor_id
+JOIN category_usual ON cases.item_category = category_usual.item_category
+WHERE created_date >= DATE '2018-04-01'
+GROUP BY cases.item_category
+ORDER BY cases.item_category
