@@ -82,3 +82,21 @@ def test_dates_use_the_dutch_calendar(db):
     # 23:30 UTC on 1 March is already 00:30 on 2 March in the Netherlands
     day = db.execute("SELECT CAST(created_date AS VARCHAR) FROM fact_cases WHERE case_id = 'B'").fetchall()
     assert day == [("2018-03-02",)]
+
+
+def test_variant_lists_steps_in_order(db):
+    rows = db.execute("SELECT variant FROM case_variants WHERE case_id = 'B'").fetchall()
+    assert rows == [("Create Purchase Order Item > Record Invoice Receipt > "
+                     "Record Goods Receipt > Clear Invoice",)]
+
+
+def test_process_map_arrows(db):
+    # Both made-up cases are in category "x" and were ordered in March 2018
+    query = (Path(__file__).parent.parent / "sql" / "11_process_map.sql").read_text(encoding="utf-8")
+    arrows = db.execute(query, ["x"]).df().set_index(["from_step", "to_step"])
+
+    # Both cases start with the order and end with the clearing
+    assert arrows.loc[("Start", "Create Purchase Order Item"), "cases"] == 2
+    assert arrows.loc[("Clear Invoice", "End"), "cases"] == 2
+    # Only case A has invoice > clearing, and it took 20 days
+    assert arrows.loc[("Record Invoice Receipt", "Clear Invoice"), "median_days"] == 20

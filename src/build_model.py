@@ -12,7 +12,7 @@ DATA = PROJECT / "data" / "processed"
 SQL = PROJECT / "sql"
 
 # The order matters: the fact tables use the dimension tables
-MODEL_FILES = ["05_dimensions.sql", "06_fact_events.sql", "07_fact_cases.sql"]
+MODEL_FILES = ["05_dimensions.sql", "06_fact_events.sql", "07_fact_cases.sql", "10_case_variants.sql"]
 
 
 def build_model(db):
@@ -37,7 +37,7 @@ if __name__ == "__main__":
 
     # Build the model and show the size of each table
     build_model(db)
-    for table in ["dim_vendor", "dim_user", "dim_activity", "dim_item", "dim_date", "fact_events", "fact_cases"]:
+    for table in ["dim_vendor", "dim_user", "dim_activity", "dim_item", "dim_date", "fact_events", "fact_cases", "case_variants"]:
         rows = db.execute(f"SELECT COUNT(*) FROM {table}").fetchall()[0][0]
         print(f"{table:14} {rows:>10,} rows")
 

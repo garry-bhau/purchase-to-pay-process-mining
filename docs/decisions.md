@@ -120,3 +120,29 @@ Only cleared cases have a duration, so cases that never finished are not in it.
 ### D025: Waiting is not always delay
 The time from invoice to clearing includes agreed payment terms. The log does
 not contain those terms, so we cannot say how much of the time is avoidable.
+
+## Phase 4: Process mining
+
+Results are in `docs/process_mining.md` and `docs/process_maps/`.
+
+### D026: One process map per item category
+Each category has its own matching rules. A single map would mix them and show
+a process that no item really follows.
+
+### D027: Same period as Phase 3
+Variants, bottlenecks and maps use items ordered from January to June 2018.
+Unfinished items are included, so the maps also show where items stop.
+
+### D028: Bottlenecks are ranked by total waiting days
+This needs a wait to be both long and common. The median and p90 are shown next
+to it. On the maps, red means at least 10% of all waiting days in the category.
+
+### D029: Rare paths are hidden on the maps
+Paths used by under 5% of items are not drawn, only to keep the maps readable.
+They are still included in all counts.
+
+### D030: Two tools must agree
+`src/process_maps.py` compares our SQL counts with PM4Py and stops if any differ.
+
+### D031: "End" is the last step in the log
+It does not prove that the item was finished in real life.
