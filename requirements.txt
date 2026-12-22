@@ -13,9 +13,7 @@ pm4py==2.7.23.18
 # Modelling
 scikit-learn==1.10.0
 lightgbm==4.7.0
-shap==0.54.1
 
-# Charts, notebooks, tests
+# Charts and tests
 matplotlib==3.11.2
-ipykernel==7.4.0
 pytest==9.2.0

@@ -17,8 +17,9 @@ Ctrl+S, as `powerbi/p2p_dashboard.pbix`.
 ## Step 2: Load the seven tables
 
 1. **Home > Get data > More...**, search for **Parquet**, then **Connect**.
-2. Paste the full path of the first file, for example
-   `F:\Project -1 Purchase-to-pay process mining\powerbi\data\items.parquet`, then **OK > Load**.
+2. Paste the full path of `powerbi\data\items.parquet` on your computer, then **OK > Load**.
+   To get it, right-click the file in File Explorer, choose **Copy as path**, and
+   remove the quotation marks after pasting.
 3. Repeat for `waits`, `rule_results`, `vendors`, `item_kinds`, `rules` and `dates`.
 4. Check that the tables on the right have exactly these names. If not,
    double-click a name to change it. The measures depend on them.

@@ -98,6 +98,14 @@ disk space. The commands are for Windows.
    .venv\Scripts\python.exe -m pytest tests
    ```
 
+The tests also run on GitHub after every push. They use made-up cases, so they
+check the calculations, not the results on the full log.
+
+## Licence
+
+The code and documents are under the [MIT licence](LICENSE). The dataset is not included and
+has its own licence, shown below.
+
 ## Credits
 
 - **Data:** van Dongen, B. (2019). *BPI Challenge 2019*. 4TU.ResearchData.

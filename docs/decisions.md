@@ -285,3 +285,20 @@ a report that is created by the code.
 ### D056: The Power BI dashboard is not claimed
 The README says that only the preparation is done. This must be updated after the
 dashboard is built and checked against `powerbi/check_totals.md`.
+
+## After Phase 9: Repository clean-up
+
+### D057: No notebooks
+The analysis is in scripts and SQL files, so the empty `notebooks/` folder and
+`ipykernel` were removed. This replaces D004.
+
+### D058: No separate SHAP library
+LightGBM calculates SHAP values itself (`pred_contrib=True`), and the code uses
+that. The `shap` library was never imported, so it was removed.
+
+### D059: MIT licence
+It covers the code and documents. The dataset keeps its own licence, CC BY 4.0.
+
+### D060: Tests run on GitHub
+The tests need no raw data, so GitHub can run them after every push. The full
+analysis still runs only on a computer that has the log.
