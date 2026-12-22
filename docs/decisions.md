@@ -46,3 +46,41 @@ The raw file stores times in UTC. We have not converted them to local time.
 
 ### D011: Nothing is removed in Phase 1
 Strange dates and missing users are kept. Phase 2 will investigate them.
+
+## Phase 2: Clean and explore
+
+All counts are in `docs/data_quality.md`.
+
+### D012: Remove events with impossible dates, keep their cases
+We keep events from 1 January 2017 up to and including 18 January 2019 (UTC).
+Every event outside this range is a vendor invoice or debit memo date. The
+other steps of those cases are fine, so the cases stay.
+Assumption: the 2017 start is our choice. Some dates in 2017 may also be
+wrong, but we cannot prove it.
+
+### D013: Vendor dates are days, not times
+They are always 23:59 Dutch time. Never use them to measure hours, or to decide
+which of two steps came first on the same day.
+
+### D014: Unfinished cases are labelled, not removed
+`case_status` shows how far each case got. Removing unfinished cases would
+hide slow ones and make the process look faster than it is.
+"Cleared" means at least one invoice was cleared, not necessarily all.
+Limit: the status does not take cancelled invoices or receipts into account.
+
+### D015: Order value is the value at order creation
+The value repeats on the events of a case, so adding up events is wrong. We use
+one value per case, taken from "Create Purchase Order Item".
+Limit: in some cases the value changes later. For those, the value at creation
+may be lower or higher than what was finally paid.
+
+### D016: Missing users stay as "not recorded"
+We do not guess who did a step. Segregation of duties cannot be tested for steps
+without a user, especially "Record Service Entry Sheet".
+
+### D017: Exact copies are kept
+One order can have many real receipts in the same minute, and times have no
+seconds. We cannot prove that the copies are mistakes.
+
+### D018: Use vendor_id, not vendor_name
+Some names are shared by several vendor IDs.
