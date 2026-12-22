@@ -215,3 +215,43 @@ The estimate accepts every offer, even where paying early costs more than the
 discount. With money at 6% a year, a 1% discount pays for about 61 days
 (1% / 6% x 365). A real team would refuse the bad offers. The scenarios and
 assumptions were not changed after seeing the results.
+
+## Phase 7: Late-invoice model
+
+Decided before any model was trained.
+
+### D043: "Late" means cleared more than 60 days after the vendor's invoice date
+The log has no due dates. EU Directive 2011/7/EU generally uses 60 days as the
+limit between businesses unless both sides clearly agree on longer. This is our
+definition. It does not show that a law or a contract was broken.
+
+### D044: Unfinished items
+An item still open after more than 60 days is late. An item still open with 60
+days or fewer is unknown. It is left out and counted, never called on time.
+
+### D045: Split by time
+Train: orders from January to April 2018. Tune: May. Gap: June and July.
+Test: August and September. Later orders have too many unknown answers.
+The test months are used once, after all choices are made.
+
+### D046: Only facts known when the order is created
+Vendor history counts only invoices cleared before the order day. The vendor's
+invoice date is not used as an input, even if it is before the order, because
+the company may not have seen that invoice yet.
+
+### D047: Limit of the time split
+The test starts on 1 August. By then the answer was still unknown for some items
+in Train and for a larger part of Tune (see `docs/late_model.md`). Tune is used
+only to choose the version and the number of trees, so the effect should be
+small, but the split is slightly kinder than real life.
+
+### D048: The version without vendor history was chosen
+The choice was made on May only. The log starts in January, so most training
+orders have no history, while nearly all test orders do. The model still knows
+the vendor through `vendor_id`.
+
+### D049: LightGBM is only slightly better than the vendor baseline
+We did not tune it further. For daily use the baseline is easier to explain and
+nearly as good. The result says that late clearing here depends mostly on the
+vendor, which fits with different payment terms per vendor. The log cannot
+confirm this.
