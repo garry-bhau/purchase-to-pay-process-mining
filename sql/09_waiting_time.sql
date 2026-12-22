@@ -1,14 +1,20 @@
 -- Title: Days from order to first cleared invoice
--- Note: Cleared cases ordered from January to June 2018, so nearly all had time to finish. The median is the middle case. 90 percent of cases are faster than p90.
+-- Note: Orders from January to June 2018, which had at least six months to finish. The days describe cleared items only, so always read them together with percent_cleared. The median is the middle case. 90 percent of cleared cases are faster than p90.
 SELECT
     item_category,
-    COUNT(*)                                                   AS cases,
+    COUNT(*)                                                   AS items,
+
+    -- COUNT(column) skips empty values, so this counts only cleared items
+    COUNT(days_order_to_first_clear)                           AS cleared_items,
+    ROUND(100.0 * COUNT(days_order_to_first_clear) / COUNT(*), 1) AS percent_cleared,
+
+    -- These also skip the items that were never cleared
     ROUND(MEDIAN(days_order_to_first_clear), 1)                AS median_days,
     ROUND(AVG(days_order_to_first_clear), 1)                   AS average_days,
     ROUND(quantile_cont(days_order_to_first_clear, 0.9), 1)    AS p90_days
 FROM fact_cases
 JOIN dim_item ON fact_cases.item_key = dim_item.item_key
-WHERE case_status = 'Cleared' AND created_date < DATE '2018-07-01'
+WHERE item_category <> 'Consignment' AND created_date < DATE '2018-07-01'
 GROUP BY item_category
 ORDER BY item_category;
 

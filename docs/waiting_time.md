@@ -4,13 +4,13 @@ Created by `src/waiting_time_report.py`. Do not edit by hand.
 
 ## Days from order to first cleared invoice
 
-Cleared cases ordered from January to June 2018, so nearly all had time to finish. The median is the middle case. 90 percent of cases are faster than p90.
+Orders from January to June 2018, which had at least six months to finish. The days describe cleared items only, so always read them together with percent_cleared. The median is the middle case. 90 percent of cleared cases are faster than p90.
 
-| item_category | cases | median_days | average_days | p90_days |
-|---|---|---|---|---|
-| 2-way match | 88 | 9.1 | 42.4 | 119.9 |
-| 3-way match, invoice after GR | 6,551 | 78.9 | 80.4 | 120.2 |
-| 3-way match, invoice before GR | 111,008 | 79.1 | 83.6 | 129.2 |
+| item_category | items | cleared_items | percent_cleared | median_days | average_days | p90_days |
+|---|---|---|---|---|---|---|
+| 2-way match | 308 | 88 | 28.6 | 9.1 | 42.4 | 119.9 |
+| 3-way match, invoice after GR | 8,345 | 6,551 | 78.5 | 78.9 | 80.4 | 120.2 |
+| 3-way match, invoice before GR | 118,095 | 111,008 | 94 | 79.1 | 83.6 | 129.2 |
 
 ## Where the time goes in simple cases
 

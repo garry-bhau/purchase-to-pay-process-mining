@@ -146,3 +146,27 @@ They are still included in all counts.
 
 ### D031: "End" is the last step in the log
 It does not prove that the item was finished in real life.
+
+## Phase 5: Compliance
+
+Rules are in `docs/compliance_rules.md`, results in `docs/compliance_results.md`.
+
+### D032: Rules were approved before they were run
+The 11 matching rules and 5 same-person rules were not changed after seeing the
+results. Extra tables were added to explain the flags, not to reduce them.
+
+### D033: Clearing a cancelled invoice is probably bookkeeping
+Most M2 flags are items whose invoice had been cancelled before the clearing.
+Such a clearing may only close the cancelled pair in the accounts. The flags
+stay in the M2 count, but this must be said next to the number. Most B1 flags
+are explained in the same way.
+
+### D034: Zero results were checked separately
+A1, S2 and S3 gave zero flags. A separate pandas calculation gave the same
+result. No person recorded both an order and an invoice, or both a goods receipt
+and an invoice, anywhere in the log. This fits with strict user rights, but
+the log alone cannot prove how the system was set up.
+
+### D035: Waiting times are shown with the share of cleared items
+Durations exist only for cleared items. In 2-way match that is a small minority,
+so the median must not be read without the share.
