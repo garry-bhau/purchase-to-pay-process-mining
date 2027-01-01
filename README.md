@@ -136,3 +136,4 @@ has its own licence, shown below.
   Their report studied several of the same topics first, including regular payment
   intervals per vendor, discounts and users who perform several checking steps. The code and numbers here were
   produced separately.
+- **Assistance:** built with the help of an AI assistant (Claude).
